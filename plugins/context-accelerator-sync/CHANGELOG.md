@@ -1,5 +1,17 @@
 # Context Accelerator Sync: changes
 
+## 4.1.3
+
+- The hourly task prompt from setup now works when the Claude desktop app runs the task
+  directly on the computer (Git Bash on Windows), not only in its Linux VM. The old prompt
+  searched only `$HOME/mnt`, which doesn't exist on the computer, so the run failed with
+  exit 127. Setup now fills in the real folder path as a fallback.
+- Setup offers to add one narrow allow rule for the sync command to your Claude settings,
+  so auto mode doesn't block the on-computer hourly run as a possibly destructive command.
+- With the matching server update, usecases switched off for your company are no longer
+  synced. A folder you already have stops syncing; its files stay on your computer and
+  nothing is deleted on the platform.
+
 ## 4.1.2
 
 - The hourly task in the Claude desktop app no longer needs permission to delete files.

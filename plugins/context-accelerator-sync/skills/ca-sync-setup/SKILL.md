@@ -5,7 +5,8 @@ description: >-
   picks the company and a local folder, connects this device, runs the first sync and
   creates the hourly scheduled task. Use when the user says "set up Context Accelerator
   sync", "sync my usecases to a folder", "connect this computer to Context Accelerator",
-  or "reconnect sync" (after a "disconnected" message or exit code 3).
+  or "reconnect sync" (after a "disconnected" message or exit code 3). Also when they ask
+  to see their scheduled task prompt again.
 ---
 
 # Set up Context Accelerator sync
@@ -57,31 +58,49 @@ The script is `${CLAUDE_PLUGIN_ROOT}/scripts/ca-sync`. Run it with `bash`, on Wi
    only downloads. Report the summary line in plain words, e.g. "3 usecase folders,
    41 files downloaded".
 
-6. **Scheduled task (Claude desktop app).** Scheduled tasks run in a Linux virtual
-   machine, not in this shell. The VM can't see the plugin folder, the Keychain or
+6. **Scheduled task (Claude desktop app).** Depending on the app version and setup, a
+   scheduled task runs either in a Linux virtual machine or directly on this computer
+   (on Windows, in Git Bash). In the VM it can't see the plugin folder, the Keychain or
    Windows' protected storage, and it sees the sync folder only once the user connects
-   it, under `$HOME/mnt/<folder name>`. That is why setup put the script and a
-   scheduled-run token in the folder itself. You can't create this task from Claude
-   Code (`/schedule` runs in the cloud and can't reach the folder), so walk the user
-   through it in the Claude desktop app, **Settings → Scheduled tasks → New task**:
+   it, under `$HOME/mnt/<folder name>`. On the computer there is no `$HOME/mnt`, so a
+   prompt that only searches there fails (`bash: : No such file or directory`, exit 127).
+   That is why setup put the script and a scheduled-run token in the folder itself, and
+   why the prompt below names the real folder as well. You can't create this task from
+   Claude Code (`/schedule` runs in the cloud and can't reach the folder), so walk the
+   user through it in the Claude desktop app, **Settings → Scheduled tasks → New task**.
+
+   **Fill in the prompt yourself** and show it as one block they can copy. Use the
+   folder from step 3 in two forms: `<folder>` as the user typed it, and `<FOLDER>` with
+   forward slashes (`C:/Users/priya/ContextAccelerator/Acme`). `<PARENT>` is `<FOLDER>`'s
+   parent folder (`C:/Users/priya/ContextAccelerator`). Never leave a placeholder in it.
 
    1. Run it **every hour** and switch on **Require this computer**.
    2. **Connect the sync folder** `<folder>` to the task.
-   3. Paste this prompt, with `<folder>` filled in:
+   3. Paste the prompt you filled in:
 
-      > Sync my Context Accelerator folder `<folder>`, which is connected to this task and mounted under `$HOME/mnt`.
-      > 1. Make sure the connected folder is available to you (request access to it if you need to), but do NOT request permission to delete files: the sync works without it.
-      > 2. In your Linux shell, run: `bash "$(find "$HOME/mnt" -maxdepth 5 -path '*/.ca-sync/bin/ca-sync' | head -n 1)" run --scan "$HOME/mnt" --quiet --trigger scheduled`
-      > Do not read or modify any synced files yourself, and never read `.ca-sync/scheduled-token`.
+      > Sync my Context Accelerator folder `<folder>`.
+      > Do not read or modify any synced files yourself, and never read `.ca-sync/scheduled-token`. Do NOT request permission to delete files: the sync works without it.
+      > 1. If `$HOME/mnt` exists, you are in a virtual machine and the folder is connected to this task under it: make sure it is available to you (request access if you need to), then run: `bash "$(find "$HOME/mnt" -maxdepth 5 -path '*/.ca-sync/bin/ca-sync' | head -n 1)" run --scan "$HOME/mnt" --quiet --trigger scheduled`
+      > 2. Otherwise you are on my computer. Run exactly: `bash "<FOLDER>/.ca-sync/bin/ca-sync" run --scan "<PARENT>" --quiet --trigger scheduled`
       > If the exit code is 0, stop without comment.
-      > If it is 2, read the newest entries in each `_SYNC-NOTICES.md` under `$HOME/mnt` and send me a short summary of what needs my attention.
+      > If it is 2, read the newest entries in `<folder>/_SYNC-NOTICES.md` (or each `_SYNC-NOTICES.md` under `$HOME/mnt`) and send me a short summary of what needs my attention.
       > If it is 3, tell me scheduled sync was disconnected and that I should say "reconnect sync" in Claude on this computer.
-      > For any other exit code, or if no `ca-sync` was found under `$HOME/mnt`, run it again without `--quiet` and tell me in one line what it printed, and stop.
+      > For any other exit code, or if no `ca-sync` was found, run the same command again without `--quiet` and tell me in one line what it printed, and stop.
 
    4. **Switch on automatic approval** in the task's settings. Say this as its own step:
       without it the hourly run stops at the first permission prompt and never syncs. If
       their organisation doesn't allow it, their Claude admin has to enable it.
-   5. Click **Run now** once. Success is silent; anything else, they paste it to you.
+   5. **Allow the sync command.** When the task runs on the computer, the auto-mode check
+      can block it as a possibly destructive command. Offer to add one narrow rule to
+      `permissions.allow` in the user's Claude settings (`~/.claude/settings.json`; on
+      Windows `%USERPROFILE%\.claude\settings.json`), and add it only if they say yes:
+
+      ```
+      Bash(bash "<FOLDER>/.ca-sync/bin/ca-sync" run --scan "<PARENT>" *)
+      ```
+
+      Read the file first, keep everything already in it, and add nothing broader.
+   6. Click **Run now** once. Success is silent; anything else, they paste it to you.
 
    Don't ask for delete permission in the task: the desktop app asks the user every run
    ("for the rest of this session"), even with automatic approval, so hourly runs would
@@ -96,6 +115,12 @@ The script is `${CLAUDE_PLUGIN_ROOT}/scripts/ca-sync`. Run it with `bash`, on Wi
      as a `.conflict-<time>` file. Anything that needs them shows up in `_SYNC-NOTICES.md`.
    - It syncs every hour, when a Claude session starts, and right after Claude edits a
      file there. `/ca-sync` syncs now.
+
+## Show the task prompt again
+
+If the user asks for their scheduled task prompt (or the allow rule) again, run
+`bash "${CLAUDE_PLUGIN_ROOT}/scripts/ca-sync" status` to get the sync folder, then show
+the prompt from step 6 filled in with it. Don't set anything up again.
 
 ## Reconnect ("reconnect sync", or exit code 3)
 

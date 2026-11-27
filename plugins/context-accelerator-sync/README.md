@@ -30,4 +30,15 @@ that touch this plugin are copied there by `.github/workflows/publish-plugins.ym
 
 **Server side:** `backend/app/services/sync_v4/` (planner, engine, remote, devices),
 `backend/app/api/v1/sync_v4.py`. Needs `SYNC_V4_ENABLED=true` and the organisation's
-`settings.sync_v4 = true`.
+`settings.sync_v4 = true`. Only usecases switched on for the company (its
+`enabled_templates` view, set in Platform Admin) are synced; switching one off sends its
+folder as `removed`, and devices stop syncing it without deleting anything.
+
+**Use the plugin's connector.** Setup and sync go through this plugin's
+`context-accelerator` connector. Don't use a separately added claude.ai connector for the
+same server: it can be signed in as a different account and show other companies.
+
+**Hourly task:** the Claude desktop app's scheduled task runs either in a Linux VM (folder
+under `$HOME/mnt`) or directly on the computer (Git Bash on Windows). The setup skill
+writes a prompt that handles both, plus an optional narrow `Bash(...)` allow rule for the
+on-computer case, where auto mode can otherwise block the run.
