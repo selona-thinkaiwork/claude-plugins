@@ -27,7 +27,7 @@
 # device. The lock file is shared with ca-sync.ps1, so runs never overlap.
 
 set -u
-CLIENT_VERSION="4.1.3"
+CLIENT_VERSION="4.1.4"
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUNNER_FILES="ca-sync ca-sync.sh ca-sync.ps1 ca-sync.cmd server-url"
 UA="ContextAcceleratorSync/$CLIENT_VERSION"

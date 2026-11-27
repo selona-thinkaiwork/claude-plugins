@@ -25,7 +25,7 @@
 # Source is ASCII only: Windows PowerShell 5.1 reads BOM-less files as ANSI.
 
 $ErrorActionPreference = 'Stop'
-$ClientVersion = '4.1.3'
+$ClientVersion = '4.1.4'
 $Script:ExitCode = 0
 
 # -- Arguments ----------------------------------------------------------------

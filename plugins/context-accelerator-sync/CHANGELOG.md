@@ -1,5 +1,15 @@
 # Context Accelerator Sync: changes
 
+## 4.1.4
+
+- Setup now uses only this plugin's own `context-accelerator` connector. If the Claude
+  account also has another Context Accelerator connector (for example one added at
+  claude.ai), Claude could pick its same-named tools. That connector may talk to another
+  server or be signed in as another login, so setup failed with "This setup code is
+  invalid or has expired" or showed the wrong companies.
+- Setup explains how to sign in again in `/mcp` when the expected companies aren't listed,
+  and mentions that any other Context Accelerator connector isn't used for sync.
+
 ## 4.1.3
 
 - The hourly task prompt from setup now works when the Claude desktop app runs the task

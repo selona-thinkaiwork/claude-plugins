@@ -22,10 +22,27 @@ The script is `${CLAUDE_PLUGIN_ROOT}/scripts/ca-sync`. Run it with `bash`, on Wi
 
 ## Steps
 
-1. **Connector.** Make sure the Context Accelerator connector is signed in. If its tools
-   fail with an auth error, ask the user to sign in (a browser window opens) and retry.
+1. **Connector: use this plugin's own.** Every Context Accelerator tool in this skill
+   (`list_companies`, `create_sync_device_claim`) must come from **this plugin's
+   `context-accelerator` connector**: its tool names start with `mcp__plugin_` and this
+   plugin's name, e.g. `mcp__plugin_context-accelerator-sync_context-accelerator__list_companies`
+   (the dev copy: `mcp__plugin_context-accelerator-sync-dev_context-accelerator__...`).
+   **Never use a same-named tool from another connector**, such as one added at claude.ai
+   (`mcp__claude_ai_...`) or by another plugin: it may talk to a different server or be
+   signed in as a different login. A setup code only works on the server that made it,
+   and this plugin's script talks to the server in `${CLAUDE_PLUGIN_ROOT}/scripts/server-url`,
+   so a code from another connector fails with "This setup code is invalid or has expired",
+   or connects the wrong account's companies.
+   - If this plugin's tools aren't listed or fail with an auth error, ask the user to
+     sign in: type `/mcp`, pick this plugin's `context-accelerator` server and
+     authenticate (a browser window opens). Then retry.
+   - If the companies shown aren't the ones the user expects, they're signed in with
+     another login: in `/mcp`, clear this server's sign-in and sign in again.
+   - If you notice another Context Accelerator connector (for example `ca-mcp-server`
+     from claude.ai), mention in one line that it isn't used for sync and can be removed
+     at claude.ai, Settings, Connectors.
 
-2. **Company.** Call `list_companies`. If there is more than one, ask which company
+2. **Company.** Call this plugin's `list_companies`. If there is more than one, ask which company
    this computer should sync. One folder holds one company.
 
 3. **Folder.**
@@ -39,7 +56,7 @@ The script is `${CLAUDE_PLUGIN_ROOT}/scripts/ca-sync`. Run it with `bash`, on Wi
      Windows' path limit.
    - Ask the user to confirm the folder. If the app asks to allow access to it, approve it.
 
-4. **Connect this device.** Call `create_sync_device_claim(company_id, device_name)` with
+4. **Connect this device.** Call this plugin's `create_sync_device_claim(company_id, device_name)` with
    a name like "Priya's laptop" (ask, or use the computer name). It returns a one-time
    `claim_code` that is valid for 10 minutes. Then run:
 
@@ -126,7 +143,7 @@ the prompt from step 6 filled in with it. Don't set anything up again.
 
 1. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/ca-sync" status` and note the device id and
    company id.
-2. Call `create_sync_device_claim(company_id, device_name, device_id=<that id>)`. Passing
+2. Call this plugin's `create_sync_device_claim(company_id, device_name, device_id=<that id>)`. Passing
    `device_id` keeps the device's sync history, so local edits aren't turned into conflicts.
 3. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/ca-sync" reset-token --claim <claim_code>`, then
    `... run`. Reset-token also renews the scheduled-run token, so the hourly task works
