@@ -1,0 +1,13 @@
+{
+  "name": "context-accelerator-sync-dev",
+  "version": "4.1.3",
+  "description": "Two-way sync between your Context Accelerator usecases and a folder on this computer. Set it up once; Claude keeps it in step every hour, when a session starts and after it edits a file. (DEV server, for testing)",
+  "author": {
+    "name": "Selona"
+  },
+  "keywords": [
+    "context-accelerator",
+    "sync",
+    "folder"
+  ]
+}
