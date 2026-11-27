@@ -2,7 +2,7 @@
   "mcpServers": {
     "context-accelerator": {
       "type": "http",
-      "url": "https://dev-api.selona.ai/mcp"
+      "url": "https://api.thinkaiwork.com/mcp"
     }
   }
 }

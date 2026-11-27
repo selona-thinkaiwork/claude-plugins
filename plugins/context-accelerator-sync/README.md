@@ -16,14 +16,23 @@ transfer bytes and report back.
 | Server the scripts talk to | `scripts/server-url` |
 | Connector | `.mcp.json` |
 
-**Release checklist:** `scripts/server-url` and `.mcp.json` point at the dev server
-(`dev-api.selona.ai`). Change both for a production release, bump `VERSION` and
-`.claude-plugin/plugin.json`, add a `CHANGELOG.md` entry.
+**Release checklist:** bump `VERSION`, `.claude-plugin/plugin.json`, the root
+`.claude-plugin/marketplace.json` and the two client versions (`ca-sync.ps1`,
+`ca-sync.sh`), and add a `CHANGELOG.md` entry. `scripts/server-url` and `.mcp.json` here
+point at the dev server for local work; publishing sets the real server per channel.
 
-**Publishing:** clients install from the public repo
+**Publishing:** everyone installs from the public repo
 [selona-thinkaiwork/claude-plugins](https://github.com/selona-thinkaiwork/claude-plugins)
-(`claude plugin marketplace add selona-thinkaiwork/claude-plugins`). Pushes to `develop`
-that touch this plugin are copied there by `.github/workflows/publish-plugins.yml`.
+(`claude plugin marketplace add selona-thinkaiwork/claude-plugins`).
+`.github/workflows/publish-plugins.yml` (with `.github/scripts/plugin_channel.py`) publishes
+two plugins from this one folder:
+
+| Branch | Plugin | Server | For |
+|---|---|---|---|
+| `main` | `context-accelerator-sync` | `api.thinkaiwork.com` | clients (production) |
+| `develop` | `context-accelerator-sync-dev` | `dev-api.selona.ai` | testing on dev |
+
+Both can be installed on one computer: each synced folder keeps its own server and device.
 
 **Debugging:** `CA_SYNC_DEBUG=1` prints a stack trace on errors (Windows);
 `CA_SYNC_FOREGROUND=1` runs hooks in the foreground. Logs: `<root>/.ca-sync/sync.log`.
