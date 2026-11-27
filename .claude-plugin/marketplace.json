@@ -17,7 +17,7 @@
       "name": "context-accelerator-sync-dev",
       "source": "./plugins/context-accelerator-sync-dev",
       "description": "Two-way sync between your Context Accelerator usecases and a folder on this computer. (DEV server, for testing)",
-      "version": "4.1.3"
+      "version": "4.1.4"
     }
   ]
 }
